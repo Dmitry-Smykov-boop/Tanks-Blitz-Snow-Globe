@@ -11,11 +11,7 @@
 <div class="phone">
 <header>
 <div class="logo">TANKS BLITZ <span>SNOW GLOBE 2027</span></div>
-<div class="balance">
-<div class="bal-item">💰 <span id="gold">5000</span></div>
-<div class="bal-item">🪙 <span id="credits">150000</span></div>
-<div class="bal-item">🔮 <span id="globeOwn2">1</span></div>
-</div>
+<div class="balance"><div class="bal">💰 <span id="gold">5000</span></div><div class="bal">🪙 <span id="credits">150000</span></div><div class="bal">🔮 <span id="globeOwn2">1</span></div></div>
 <div class="tabs">
 <button type="button" class="tab-btn active" data-tab="shop">МАГАЗИН</button>
 <button type="button" class="tab-btn" data-tab="globe">ШАР</button>
@@ -25,43 +21,27 @@
 
 <div id="shop" class="page active">
 <h2>КОНТЕЙНЕРЫ</h2>
-<div class="card" onclick="buy('craft')">
-<div class="icon">📦</div>
-<div class="info"><b>Крафтовый ящик</b><small>Шанс шара 2-3.5% • растет</small><span class="price">25 000 кредитов</span></div>
-<button type="button" onclick="event.stopPropagation();buy('craft')">КУПИТЬ</button>
-</div>
-<div class="card gold" onclick="buy('golden')">
-<div class="icon">🎁</div>
-<div class="info"><b>Заветный ящик</b><small>Шанс шара 10% • как в игре</small><span class="price">750 золота</span></div>
-<button type="button" onclick="event.stopPropagation();buy('golden')">КУПИТЬ</button>
-</div>
-<div class="card fest" onclick="buy('fest')">
-<div class="icon">🎄</div>
-<div class="info"><b>Фестивальный</b><small>Шанс шара 4% • +ресурсы</small><span class="price">1250 золота</span></div>
-<button type="button" onclick="event.stopPropagation();buy('fest')">КУПИТЬ</button>
-</div>
-
+<div class="card" onclick="buy('craft')"><div class="icon craft">📦</div><div class="info"><b>Крафтовый ящик</b><small>Шанс шара 2-3.5% • растет каждые 50</small><span class="price">25 000 кредитов</span></div><button type="button" onclick="event.stopPropagation();buy('craft')">КУПИТЬ</button></div>
+<div class="card gold" onclick="buy('golden')"><div class="icon gold">🎁</div><div class="info"><b>Заветный ящик</b><small>Шанс шара 10% • +3 Фонарика</small><span class="price">750 золота</span></div><button type="button" onclick="event.stopPropagation();buy('golden')">КУПИТЬ</button></div>
+<div class="card fest" onclick="buy('fest')"><div class="icon fest">🎄</div><div class="info"><b>Фестивальный</b><small>Шанс шара 4% • гарант на 20й</small><span class="price">1250 золота</span></div><button type="button" onclick="event.stopPropagation();buy('fest')">КУПИТЬ</button></div>
 <h2>СНЕЖНЫЕ ШАРЫ</h2>
-<div class="card globe-buy">
-<div class="icon globe-icon">🔮</div>
-<div class="info"><b>Снежный Шар <span id="globeLvl">I</span></b><small>Открыто: <span id="globeOpened">0</span>/10 до II уровня</small><span class="price">2500 золота • гарант танка</span></div>
-<button type="button" onclick="buyGlobe()">КУПИТЬ</button>
-</div>
-<div class="promo">💡 Тряси шар тапом! Собери 10 талисманов = гарант Vickers Mk.3</div>
+<div class="card globe-buy"><div class="icon globe-icon">🔮</div><div class="info"><b>Снежный Шар <span id="globeLvl">I</span></b><small>Открыто: <span id="globeOpened">0</span>/10 до II ур.</small><span class="price">2500 золота • гарант танка</span></div><button type="button" onclick="buyGlobe()">КУПИТЬ</button></div>
+<div class="promo">💡 Нажми на шар - потряси! Собери 10 талисманов = Vickers Mk.3</div>
 </div>
 
 <div id="globe" class="page">
-<div class="globe-wrap" onclick="shake()">
+<div class="globe-wrap" id="globeWrap" onclick="shake()">
+<canvas id="snowCanvas" width="360" height="280"></canvas>
 <div class="glass-reflect"></div>
 <div id="snowGlobe" class="globe">🔮</div>
 <div id="tankInGlobe" class="tank-in-globe">🛡️</div>
-<div id="snow" class="snow"></div>
+<div id="snowText" class="snow-text"></div>
 <p class="hint">ТАПНИ ЧТОБЫ ПОТРЯСТИ!</p>
 <div class="stats">
 <div class="stat-row"><span>Талисманов</span><b><span id="charms">0</span>/10</b></div>
 <div class="progress"><div id="charmBar" class="bar"></div></div>
 <div class="stat-row"><span>Шанс на МС-11</span><b class="gold-text"><span id="chance">1%</span></b></div>
-<div class="stat-row"><span>Уровень шара</span><b><span id="lvl2">I</span></b> <small>• <span id="globeOwn">1</span> шт.</small></div>
+<div class="stat-row"><span>Уровень</span><b><span id="lvl2">I</span></b> <small>• <span id="globeOwn">1</span> шт.</small></div>
 </div>
 </div>
 <button type="button" class="openBtn" onclick="openGlobe()">ОТКРЫТЬ ШАР</button>
@@ -72,6 +52,17 @@
 <h2>АНГАР • ИНВЕНТАРЬ</h2>
 <div class="inv-actions"><button type="button" class="clear-btn" onclick="clearInv()">🗑️ Очистить</button><span class="hint2">Продажа = 50% компенсации</span></div>
 <div id="inventory"></div>
+</div>
+
+<!-- ОВЕРЛЕЙ ОТКРЫТИЯ КАК В BLITZ -->
+<div id="openingOverlay" class="overlay hidden">
+<div class="overlay-bg"></div>
+<div class="overlay-content">
+<div id="crate" class="crate"><div id="crateIcon" class="crate-icon">📦</div><div id="crateLid" class="crate-lid">📦</div><div id="light" class="light"></div></div>
+<div id="rewardArea" class="reward-area"></div>
+<button type="button" id="closeOverlay" class="closeBtn hidden" onclick="closeOverlay()">ЗАБРАТЬ</button>
+<p class="skip-hint">тапни чтобы пропустить</p>
+</div>
 </div>
 
 </div>

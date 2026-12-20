@@ -1,7 +1,7 @@
 {
   "name": "tanks-blitz-snow-globe",
-  "version": "2.0.0",
-  "description": "Tanks Blitz Snow Globe - Blitz Graphics Mobile",
+  "version": "3.0.0",
+  "description": "Tanks Blitz Snow Globe - Exact Animation",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "dependencies": { "express": "^4.18.2" },
