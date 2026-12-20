@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Снежный Шар - Tanks Blitz</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="logo">TANKS BLITZ <span>SNOW GLOBE 2027</span></div>
+    <div class="balance">💰 <span id="gold">5000</span> 🪙 <span id="credits">150000</span></div>
+    <div class="tabs">
+      <button class="active" onclick="tab('shop')">Магазин</button>
+      <button onclick="tab('globe')">ШАР</button>
+      <button onclick="tab('inv')">Инвентарь <span id="invCount">0</span></button>
+    </div>
+  </header>
+  <div id="shop" class="page active">
+    <h2>📦 Контейнеры</h2>
+    <div class="card" onclick="buy('craft')">
+      <div class="icon craft">📦</div>
+      <div><b>Крафтовый ящик</b><br><small>Шанс шара 2-3.5% растет</small><br><span class="price">25 000 кредитов</span></div>
+      <button>Купить</button>
+    </div>
+    <div class="card gold" onclick="buy('golden')">
+      <div class="icon gold">🎁</div>
+      <div><b>Заветный ящик</b><br><small>Шанс шара 10%</small><br><span class="price">750 золота</span></div>
+      <button>Купить</button>
+    </div>
+    <div class="card fest" onclick="buy('fest')">
+      <div class="icon fest">🎄</div>
+      <div><b>Фестивальный</b><br><small>Шанс шара 4%</small><br><span class="price">1250 золота</span></div>
+      <button>Купить</button>
+    </div>
+    <h2>🔮 Снежные шары</h2>
+    <div class="card globe-buy">
+      <div class="icon globe">🔮</div>
+      <div><b>Снежный Шар <span id="globeLvl">I</span></b><br><small>Открыто: <span id="globeOpened">0</span>/10 до II ур.</small><br><span class="price">2500 золота</span></div>
+      <button onclick="buyGlobe()">Купить</button>
+    </div>
+  </div>
+  <div id="globe" class="page">
+    <div class="globe-wrap" onclick="shake()">
+      <div id="snowGlobe" class="globe">🔮</div>
+      <div id="snow" class="snow"></div>
+      <p class="hint">ТАПНИ ЧТОБЫ ПОТРЯСТИ!</p>
+      <div class="stats">
+        <div>Талисманов Vickers: <b><span id="charms">0</span>/10</b> <small>гарант танка</small></div>
+        <div>Шанс на МС-11: <b><span id="chance">1%</span></b></div>
+        <div>Уровень шара: <b><span id="lvl2">I</span></b></div>
+      </div>
+    </div>
+    <button class="openBtn" onclick="openGlobe()">ОТКРЫТЬ ШАР (<span id="globeOwn">1</span> шт)</button>
+    <div id="result"></div>
+  </div>
+  <div id="inv" class="page">
+    <h2>🎒 Инвентарь</h2>
+    <div class="inv-actions"><button onclick="if(confirm('Очистить?')){inv=[];save()}">Очистить все</button></div>
+    <div id="inventory"></div>
+  </div>
+</div>
+<script src="app.js">

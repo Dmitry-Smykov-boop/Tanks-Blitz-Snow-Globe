@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: blitz-snow-globe
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: false
