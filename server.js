@@ -1,7 +1,10 @@
 const express=require('express');
+const compression=require('compression');
 const path=require('path');
 const app=express();
 const PORT=process.env.PORT||10000;
-app.use(express.static(path.join(__dirname,'public')));
+app.use(compression());
+app.use(express.static(path.join(__dirname,'public'),{maxAge:'5m'}));
+app.get('/healthz',(req,res)=>res.send('ok'));
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
-app.listen(PORT,()=>console.log('Server on '+PORT));
+app.listen(PORT,'0.0.0.0',()=>console.log('Server on '+PORT));

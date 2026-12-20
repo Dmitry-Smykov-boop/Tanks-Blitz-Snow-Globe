@@ -1,3 +1,5 @@
 node_modules
+game/node_modules
+game/dist
 npm-debug.log
 .DS_Store
