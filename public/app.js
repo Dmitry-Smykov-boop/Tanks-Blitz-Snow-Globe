@@ -1,71 +1,218 @@
-let gold = +localStorage.getItem('gold') || 5000
-let credits = +localStorage.getItem('credits') || 150000
-let inv = JSON.parse(localStorage.getItem('inv')||'[]')
-let charms = +localStorage.getItem('charms')||0
-let opened = +localStorage.getItem('opened')||0
-let globeOwned = +localStorage.getItem('globeOwned')||1
-let level = opened >=10 ? 2 : 1
-const tanksI = [
- {name:"Vickers Mk.3 X", chance:2, comp:7500},
- {name:"M60 X", chance:2.5, comp:7500},
- {name:"Concept 1B X", chance:2.5, comp:7500},
- {name:"Объект 260 X", chance:2.5, comp:7500},
- {name:"Strv K X", chance:2.5, comp:7500},
-]
-const tanksII = [
- {name:"МС-11 X", chance:0, comp:15000},
- {name:"Super Conqueror X", chance:4.07, comp:7500},
- {name:"M60 X", chance:4.07, comp:7500},
- {name:"XM57 X", chance:4.07, comp:7500},
-]
-function save(){localStorage.setItem('gold',gold);localStorage.setItem('credits',credits);localStorage.setItem('inv',JSON.stringify(inv));localStorage.setItem('charms',charms);localStorage.setItem('opened',opened);localStorage.setItem('globeOwned',globeOwned);updateUI()}
-function updateUI(){
- document.getElementById('gold').innerText=gold
- document.getElementById('credits').innerText=credits
- document.getElementById('charms').innerText=charms
- document.getElementById('globeLvl').innerText=level
- document.getElementById('globeOpened').innerText=opened
- document.getElementById('globeOwn').innerText=globeOwned
- document.getElementById('invCount').innerText=inv.length
- document.getElementById('lvl2').innerText=level
- let chance = level==2 ? (opened<4?1: opened<7?3: opened<10?5: opened<13?7.5:10) : 1
- document.getElementById('chance').innerText=chance+'%'
- document.getElementById('inventory').innerHTML=inv.map((it,i)=>`
-  <div class="inv-item"><b>${it.name}</b><br><small>${it.type}</small><br>
-  <button onclick="sell(${i})">Продать ${Math.floor(it.comp/2)}💰</button></div>`).join('')||'<p style="opacity:0.5;text-align:center;grid-column:1/3">Пусто - открой шар!</p>'
-}
-function tab(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('active', ['shop','globe','inv'][i]==id))}
-function buy(type){
- if(type=='craft' && credits>=25000){credits-=25000; let drop=Math.random()*100 < (2+Math.min(opened*0.03,1.5)); if(drop){globeOwned++;alert('🎉 ВЫПАЛ СНЕЖНЫЙ ШАР!')} else {inv.push({name:'Бустер x3',type:'Расходник',comp:500});}}
- else if(type=='golden' && gold>=750){gold-=750; if(Math.random()<0.10){globeOwned++;alert('🎉 ВЫПАЛ СНЕЖНЫЙ ШАР!')} else {gold+=100; inv.push({name:'Премиум день',type:'Бонус',comp:750});}}
- else if(type=='fest' && gold>=1250){gold-=1250; if(Math.random()<0.04){globeOwned++;alert('🎉 ВЫПАЛ СНЕЖНЫЙ ШАР!')} else {inv.push({name:'Камуфляж Легендарный',type:'Внешний вид',comp:1000});}}
- else if(credits<25000 || gold<750){alert('Не хватает валюты!')}
- save()
-}
-function buyGlobe(){if(gold>=2500){gold-=2500; globeOwned++; save()}else alert('Не хватает золота')}
-function shake(){
- const g=document.getElementById('snowGlobe'); g.classList.remove('shake');void g.offsetWidth; g.classList.add('shake');
- if(navigator.vibrate) navigator.vibrate(80)
- document.getElementById('snow').innerText='❄️❄️❄️'; setTimeout(()=>document.getElementById('snow').innerText='',700)
-}
-function openGlobe(){
- if(globeOwned<=0) return alert('Нет шаров! Купи в магазине')
- globeOwned--; opened++; level = opened>=10?2:1
- let pool = level==1? tanksI : tanksII
- let chanceMS = opened<4?1: opened<7?3: opened<10?5: opened<13?7.5:10
- if(level==2) pool[0].chance = chanceMS
- let r=Math.random()*100, acc=0, win=pool[pool.length-1]
- for(let t of pool){acc+=t.chance; if(r<acc){win=t;break}}
- let isDup = inv.some(i=>i.name==win.name)
- charms++
- if(charms>=10){win={name:"Vickers Mk.3 X (ГАРАНТ 10 талисманов)",chance:100,comp:7500}; charms=0; alert('⭐ 10 ТАЛИСМАНОВ! ГАРАНТИРОВАННЫЙ ТАНК!')}
- inv.push({name:win.name, type:'Танк '+level+' ур.', comp:win.comp})
- if(isDup) {gold+= win.comp; alert(`Дубликат! Компенсация +${win.comp} золота`)}
- document.getElementById('result').innerHTML=`<div style="background:linear-gradient(90deg,#ffcc00,#ff9900);color:#000;padding:16px;border-radius:16px;margin-top:16px;text-align:center"><h3 style="margin:0">🎉 ${win.name}!</h3><p style="margin:6px 0 0">Компенсация дубликата: ${win.comp} золота</p></div>`
- save()
-}
-function sell(i){
- let it=inv[i]; let price=Math.floor(it.comp/2)
- if(confirm(`Продать ${it.name} за ${price} золота?`)){inv.splice(i,1); gold+=price; if(it.type.includes('Танк')) credits+=150000; save()}
-}
-updateUI()
+(() => {
+  "use strict";
+
+  const DEFAULTS = { gold: 5000, credits: 150000, inv: [], charms: 0, opened: 0, globeOwned: 1 };
+  const readNumber = (key, fallback) => {
+    const value = Number(localStorage.getItem(key));
+    return Number.isFinite(value) && value >= 0 ? value : fallback;
+  };
+  const readInventory = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem("inv") || "[]");
+      return Array.isArray(value) ? value.filter(item =>
+        item && typeof item.name === "string" && Number.isFinite(Number(item.comp))
+      ) : [];
+    } catch { return []; }
+  };
+
+  let gold = readNumber("gold", DEFAULTS.gold);
+  let credits = readNumber("credits", DEFAULTS.credits);
+  let inv = readInventory();
+  let charms = readNumber("charms", DEFAULTS.charms);
+  let opened = readNumber("opened", DEFAULTS.opened);
+  let globeOwned = readNumber("globeOwned", DEFAULTS.globeOwned);
+  let level = opened >= 10 ? 2 : 1;
+
+  const tanksI = [
+    { name: "Vickers Mk.3 X", chance: 20, comp: 7500 },
+    { name: "M60 X", chance: 20, comp: 7500 },
+    { name: "Concept 1B X", chance: 20, comp: 7500 },
+    { name: "Объект 260 X", chance: 20, comp: 7500 },
+    { name: "Strv K X", chance: 20, comp: 7500 }
+  ];
+  const tanksII = [
+    { name: "МС-11 X", chance: 0, comp: 15000 },
+    { name: "Super Conqueror X", chance: 33.333, comp: 7500 },
+    { name: "M60 X", chance: 33.333, comp: 7500 },
+    { name: "XM57 X", chance: 33.334, comp: 7500 }
+  ];
+
+  const byId = id => document.getElementById(id);
+  function save() {
+    localStorage.setItem("gold", String(gold));
+    localStorage.setItem("credits", String(credits));
+    localStorage.setItem("inv", JSON.stringify(inv));
+    localStorage.setItem("charms", String(charms));
+    localStorage.setItem("opened", String(opened));
+    localStorage.setItem("globeOwned", String(globeOwned));
+    updateUI();
+  }
+
+  function updateUI() {
+    level = opened >= 10 ? 2 : 1;
+    byId("gold").textContent = gold.toLocaleString("ru-RU");
+    byId("credits").textContent = credits.toLocaleString("ru-RU");
+    byId("charms").textContent = charms;
+    byId("globeLvl").textContent = level === 2 ? "II" : "I";
+    byId("globeOpened").textContent = opened % 10;
+    byId("globeOwn").textContent = globeOwned;
+    byId("invCount").textContent = inv.length;
+    byId("lvl2").textContent = level === 2 ? "II" : "I";
+    const chance = level === 2 ? ms11Chance() : 0;
+    byId("chance").textContent = `${chance}%`;
+    byId("inventory").innerHTML = "";
+    if (!inv.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "Пусто — открой шар!";
+      empty.style.cssText = "opacity:.5;text-align:center;grid-column:1/3";
+      byId("inventory").appendChild(empty);
+    } else {
+      inv.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "inv-item";
+        const name = document.createElement("b");
+        name.textContent = item.name;
+        const type = document.createElement("small");
+        type.textContent = item.type || "Предмет";
+        const br1 = document.createElement("br");
+        const br2 = document.createElement("br");
+        const button = document.createElement("button");
+        button.textContent = `Продать ${Math.floor(Number(item.comp) / 2)} 💰`;
+        button.addEventListener("click", () => sell(index));
+        card.append(name, br1, type, br2, button);
+        byId("inventory").appendChild(card);
+      });
+    }
+  }
+
+  function tab(id) {
+    document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === id));
+    document.querySelectorAll(".tabs button").forEach((button, index) => {
+      button.classList.toggle("active", ["shop", "globe", "inv"][index] === id);
+    });
+  }
+
+  function buy(type) {
+    if (type === "craft") {
+      if (credits < 25000) return alert("Не хватает кредитов!");
+      credits -= 25000;
+      const dropChance = 2 + Math.min(opened * 0.03, 1.5);
+      if (Math.random() * 100 < dropChance) {
+        globeOwned++;
+        alert("🎉 ВЫПАЛ СНЕЖНЫЙ ШАР!");
+      } else inv.push({ name: "Бустер x3", type: "Расходник", comp: 500 });
+    } else if (type === "golden") {
+      if (gold < 750) return alert("Не хватает золота!");
+      gold -= 750;
+      if (Math.random() < 0.10) {
+        globeOwned++;
+        alert("🎉 ВЫПАЛ СНЕЖНЫЙ ШАР!");
+      } else inv.push({ name: "Премиум день", type: "Бонус", comp: 750 });
+    } else if (type === "fest") {
+      if (gold < 1250) return alert("Не хватает золота!");
+      gold -= 1250;
+      if (Math.random() < 0.04) {
+        globeOwned++;
+        alert("🎉 ВЫПАЛ СНЕЖНЫЙ ШАР!");
+      } else inv.push({ name: "Камуфляж Легендарный", type: "Внешний вид", comp: 1000 });
+    }
+    save();
+  }
+
+  function buyGlobe() {
+    if (gold < 2500) return alert("Не хватает золота!");
+    gold -= 2500;
+    globeOwned++;
+    save();
+  }
+
+  function shake() {
+    const globe = byId("snowGlobe");
+    globe.classList.remove("shake");
+    void globe.offsetWidth;
+    globe.classList.add("shake");
+    if (navigator.vibrate) navigator.vibrate(80);
+    byId("snow").textContent = "❄️❄️❄️";
+    setTimeout(() => { byId("snow").textContent = ""; }, 700);
+  }
+
+  function ms11Chance() {
+    if (opened < 4) return 1;
+    if (opened < 7) return 3;
+    if (opened < 10) return 5;
+    if (opened < 13) return 7.5;
+    return 10;
+  }
+
+  function weightedPick(pool) {
+    const total = pool.reduce((sum, item) => sum + item.chance, 0);
+    let roll = Math.random() * total;
+    for (const item of pool) {
+      roll -= item.chance;
+      if (roll < 0) return item;
+    }
+    return pool[pool.length - 1];
+  }
+
+  function openGlobe() {
+    if (globeOwned <= 0) return alert("Нет шаров! Купи в магазине.");
+    globeOwned--;
+    opened++;
+    level = opened >= 10 ? 2 : 1;
+
+    let win;
+    if (level === 2 && Math.random() * 100 < ms11Chance()) {
+      win = { name: "МС-11 X", comp: 15000 };
+    } else {
+      win = weightedPick(level === 1 ? tanksI : tanksII.slice(1));
+    }
+
+    charms++;
+    let guaranteed = false;
+    if (charms >= 10) {
+      win = { name: "Vickers Mk.3 X (ГАРАНТ 10 талисманов)", comp: 7500 };
+      charms = 0;
+      guaranteed = true;
+    }
+
+    const duplicate = inv.some(item => item.name === win.name);
+    if (duplicate) {
+      gold += win.comp;
+      alert(`Дубликат! Компенсация +${win.comp.toLocaleString("ru-RU")} золота.`);
+    } else {
+      inv.push({ name: win.name, type: `Танк ${level} ур.`, comp: win.comp });
+    }
+
+    byId("result").textContent = "";
+    const result = document.createElement("div");
+    result.style.cssText = "background:linear-gradient(90deg,#ffcc00,#ff9900);color:#000;padding:16px;border-radius:16px;margin-top:16px;text-align:center";
+    const title = document.createElement("h3");
+    title.style.margin = "0";
+    title.textContent = `🎉 ${win.name}!`;
+    const detail = document.createElement("p");
+    detail.style.margin = "6px 0 0";
+    detail.textContent = guaranteed ? "Гарант за 10 талисманов!" :
+      duplicate ? `Дубликат: компенсация ${win.comp} золота.` : "Предмет добавлен в инвентарь.";
+    result.append(title, detail);
+    byId("result").appendChild(result);
+    save();
+  }
+
+  function sell(index) {
+    const item = inv[index];
+    if (!item) return;
+    const price = Math.floor(Number(item.comp) / 2);
+    if (!confirm(`Продать ${item.name} за ${price} золота?`)) return;
+    inv.splice(index, 1);
+    gold += price;
+    save();
+  }
+
+  window.tab = tab;
+  window.buy = buy;
+  window.buyGlobe = buyGlobe;
+  window.shake = shake;
+  window.openGlobe = openGlobe;
+  window.sell = sell;
+  updateUI();
+})();
