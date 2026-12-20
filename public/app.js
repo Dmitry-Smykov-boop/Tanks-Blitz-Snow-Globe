@@ -21,6 +21,12 @@
   let charms = readNumber("charms", DEFAULTS.charms);
   let opened = readNumber("opened", DEFAULTS.opened);
   let globeOwned = readNumber("globeOwned", DEFAULTS.globeOwned);
+  let usedPromos = (() => {
+    try {
+      const value = JSON.parse(localStorage.getItem("usedPromos") || "[]");
+      return Array.isArray(value) ? value.filter(v => typeof v === "string") : [];
+    } catch { return []; }
+  })();
   let level = opened >= 10 ? 2 : 1;
 
   const tanksI = [
@@ -45,6 +51,7 @@
     localStorage.setItem("charms", String(charms));
     localStorage.setItem("opened", String(opened));
     localStorage.setItem("globeOwned", String(globeOwned));
+    localStorage.setItem("usedPromos", JSON.stringify(usedPromos));
     updateUI();
   }
 
@@ -198,6 +205,36 @@
     save();
   }
 
+
+  function activatePromo() {
+    const input = byId("promoInput");
+    const message = byId("promoMessage");
+    const code = String(input.value || "").trim().toUpperCase();
+    message.classList.remove("error");
+
+    if (!code) {
+      message.textContent = "Введи промокод.";
+      message.classList.add("error");
+      return;
+    }
+    if (code !== "SNOW2027") {
+      message.textContent = "Такого промокода не существует.";
+      message.classList.add("error");
+      return;
+    }
+    if (usedPromos.includes(code)) {
+      message.textContent = "Этот промокод уже использован.";
+      message.classList.add("error");
+      return;
+    }
+
+    usedPromos.push(code);
+    gold += 20000;
+    save();
+    input.value = "";
+    message.textContent = "Успешно! Начислено 20 000 золота. ❄️";
+  }
+
   function sell(index) {
     const item = inv[index];
     if (!item) return;
@@ -213,6 +250,6 @@
   window.buyGlobe = buyGlobe;
   window.shake = shake;
   window.openGlobe = openGlobe;
-  window.sell = sell;
+  window.sell = sell;\n  window.activatePromo = activatePromo;
   updateUI();
 })();

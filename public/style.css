@@ -18,3 +18,8 @@ header{position:sticky;top:0;background:#0f1b33;padding:12px;z-index:10;border-b
 #inventory{display:grid;grid-template-columns:1fr 1fr;gap:10px}.inv-item{background:#1e2e4e;padding:12px;border-radius:14px;text-align:center;border:1px solid #334}
 .inv-item b{font-size:13px}.inv-item small{opacity:0.7}.inv-item button{width:100%;margin-top:8px;background:#ff3b3b;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:bold}
 #result div{animation:pop 0.4s}@keyframes pop{0%{transform:scale(0.5)}100%{transform:scale(1)}}
+.promo-panel{background:linear-gradient(135deg,#172e55,#211b48);border:1px solid #00d4ff66;border-radius:16px;padding:15px;margin-bottom:18px;box-shadow:0 0 18px #007bff22}
+.promo-panel h2{margin:0 0 8px}.promo-panel p{margin:0 0 12px;color:#cbd8ef;font-size:13px}.promo-panel p b{color:#ffcc00}
+.promo-entry{display:flex;gap:8px}.promo-entry input{min-width:0;flex:1;background:#080f20;color:#fff;border:1px solid #456080;border-radius:10px;padding:12px;font-weight:bold;text-transform:uppercase;outline:none}
+.promo-entry input:focus{border-color:#00d4ff;box-shadow:0 0 0 2px #00d4ff22}.promo-entry button{background:#ffcc00;color:#111;border:0;border-radius:10px;padding:10px 12px;font-weight:900}
+#promoMessage{display:block;min-height:17px;margin-top:9px;color:#8fffc1;font-size:12px}#promoMessage.error{color:#ff8f8f}

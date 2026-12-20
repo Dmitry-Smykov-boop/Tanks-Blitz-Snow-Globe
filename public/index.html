@@ -18,6 +18,15 @@
     </div>
   </header>
   <div id="shop" class="page active">
+    <section class="promo-panel">
+      <h2>🎟️ Промокод</h2>
+      <p>Введи промокод и получи <b>20 000 золота</b>!</p>
+      <div class="promo-entry">
+        <input id="promoInput" type="text" maxlength="32" placeholder="Введи промокод" autocomplete="off">
+        <button onclick="activatePromo()">Активировать</button>
+      </div>
+      <small id="promoMessage" role="status" aria-live="polite"></small>
+    </section>
     <h2>📦 Контейнеры</h2>
     <div class="card" onclick="buy('craft')">
       <div class="icon craft">📦</div>
